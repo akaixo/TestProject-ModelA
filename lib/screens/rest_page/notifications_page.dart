@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:untitled2/screens/rest_page/home_page.dart';
 import 'package:untitled2/screens/rest_page/profile_page.dart';
-import 'package:untitled2/screens/rest_page/transfer_page.dart';
+import 'package:untitled2/screens/rest_page/transfer/transfer_page.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -11,7 +13,26 @@ class NotificationsPage extends StatefulWidget {
 }
 
 class _NotificationsPageState extends State<NotificationsPage> {
-  int _currentIndex = 2;
+  int _currentIndex = 3;
+  List<dynamic> _thisWeekNotifications = [];
+  List<dynamic> _thisMonthNotifications = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNotifications();
+  }
+
+  Future<void> _loadNotifications() async {
+    final String response = await rootBundle.loadString('assets/notifications.json');
+    final data = jsonDecode(response);
+    setState(() {
+      _thisWeekNotifications = data['this_week'] ?? [];
+      _thisMonthNotifications = data['this_month'] ?? [];
+      _isLoading = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,37 +54,24 @@ class _NotificationsPageState extends State<NotificationsPage> {
               ),
             ),
             Expanded(
-              child: ListView(
+              child: _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 children: [
                   _buildSectionHeader('This Week'),
-                  _buildNotificationItem(
-                    title: 'Income Notifications',
-                    date: '2022/12/12',
-                    isIncome: true,
-                  ),
-                  _buildNotificationItem(
-                    title: 'Expense Notifications',
-                    date: '2022/12/11',
-                    isIncome: false,
-                  ),
+                  ..._thisWeekNotifications.map((item) => _buildNotificationItem(
+                    title: item['title'],
+                    date: item['date'],
+                    isIncome: item['isIncome'],
+                  )),
                   const SizedBox(height: 16),
                   _buildSectionHeader('This Month'),
-                  _buildNotificationItem(
-                    title: 'Income Notifications',
-                    date: '2022/12/12',
-                    isIncome: true,
-                  ),
-                  _buildNotificationItem(
-                    title: 'Expense Notifications',
-                    date: '2022/12/11',
-                    isIncome: false,
-                  ),
-                  _buildNotificationItem(
-                    title: 'Expense Notifications',
-                    date: '2022/12/11',
-                    isIncome: false,
-                  ),
+                  ..._thisMonthNotifications.map((item) => _buildNotificationItem(
+                    title: item['title'],
+                    date: item['date'],
+                    isIncome: item['isIncome'],
+                  )),
                 ],
               ),
             ),
@@ -99,56 +107,58 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   icon: Icon(Icons.home_outlined,
                       color: _currentIndex == 0 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(
-                          builder: (context) => const HomePage()),
+                      MaterialPageRoute(builder: (context) => const HomePage()),
                     );
                   },
                 ),
                 IconButton(
                   icon: Icon(Icons.bar_chart_outlined,
                       color: _currentIndex == 1 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
-                  onPressed: () {
+                  onPressed: () {},
+                ),
+                GestureDetector(
+                  onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const TransferPage()),
+                        builder: (context) => const TransferPage(),
+                      ),
                     );
                   },
-                ),
-                Transform.translate(
-                  offset: const Offset(0, -10),
-                  child: Container(
-                    height: 56,
-                    width: 56,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF755CFF),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF755CFF).withOpacity(0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                  child: Transform.translate(
+                    offset: const Offset(0, -10),
+                    child: Container(
+                      height: 56,
+                      width: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF755CFF),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF755CFF).withOpacity(0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(Icons.add, color: Colors.white, size: 28),
                     ),
-                    child: const Icon(Icons.add, color: Colors.white, size: 28),
                   ),
                 ),
                 IconButton(
                   icon: Icon(Icons.notifications,
-                      color: _currentIndex == 2 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
-                  onPressed: () => setState(() => _currentIndex = 2),
+                      color: _currentIndex == 3 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
+                  onPressed: () => setState(() => _currentIndex = 3),
                 ),
                 IconButton(
                   icon: Icon(Icons.person_outline,
-                      color: _currentIndex == 3 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
+                      color: _currentIndex == 4 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(
-                          builder: (context) => const ProfilePage()),
+                      MaterialPageRoute(builder: (context) => const ProfilePage()),
                     );
                   },
                 ),
@@ -159,6 +169,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
     );
   }
+
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -172,6 +183,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
     );
   }
+
   Widget _buildNotificationItem({
     required String title,
     required String date,

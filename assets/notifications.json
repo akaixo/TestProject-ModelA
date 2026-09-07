@@ -1,0 +1,19 @@
+{
+  "this_week": [
+    {"title": "Income Notifications", "date": "2022/12/12", "isIncome": true},
+    {"title": "Expense Notifications", "date": "2022/12/11", "isIncome": false},
+    {"title": "Income Notifications", "date": "2022/12/10", "isIncome": true},
+    {"title": "Expense Notifications", "date": "2022/12/09", "isIncome": false},
+    {"title": "Income Notifications", "date": "2022/12/08", "isIncome": true}
+  ],
+  "this_month": [
+    {"title": "Income Notifications", "date": "2022/12/05", "isIncome": true},
+    {"title": "Expense Notifications", "date": "2022/12/04", "isIncome": false},
+    {"title": "Expense Notifications", "date": "2022/12/03", "isIncome": false},
+    {"title": "Income Notifications", "date": "2022/12/02", "isIncome": true},
+    {"title": "Expense Notifications", "date": "2022/12/01", "isIncome": false},
+    {"title": "Income Notifications", "date": "2022/11/30", "isIncome": true},
+    {"title": "Expense Notifications", "date": "2022/11/29", "isIncome": false},
+    {"title": "Expense Notifications", "date": "2022/11/28", "isIncome": false}
+  ]
+}

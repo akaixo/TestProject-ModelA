@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:untitled2/screens/rest_page/home_page.dart';
 import 'package:untitled2/screens/rest_page/notifications_page.dart';
-import 'package:untitled2/screens/rest_page/transfer_page.dart';
+import 'package:untitled2/screens/rest_page/transfer/transfer_page.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -13,6 +14,25 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   int _currentIndex = 4;
   bool _isNotificationsEnabled = true;
+
+  void _showSignOutDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Exit the app?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('No'),
+          ),
+          TextButton(
+            onPressed: () => SystemNavigator.pop(),
+            child: const Text('Yes'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -71,10 +91,7 @@ class _ProfilePageState extends State<ProfilePage> {
               const SizedBox(height: 4),
               const Text(
                 'This is my bio',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
-                ),
+                style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
               const SizedBox(height: 32),
               Container(
@@ -93,23 +110,29 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: Row(
                   children: [
                     _buildStatColumn('271', 'Points'),
-                    Container(height: 30, width: 1, color: Colors.grey[200]), // Разделитель
+                    Container(height: 30, width: 1, color: Colors.grey[200]),
                     _buildStatColumn('381', 'Transactions'),
-                    Container(height: 30, width: 1, color: Colors.grey[200]), // Разделитель
+                    Container(height: 30, width: 1, color: Colors.grey[200]),
                     _buildStatColumn('72', 'Connections'),
                   ],
                 ),
               ),
               const SizedBox(height: 24),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.notifications_none_outlined, color: Color(0xFF333333)),
+                    const Icon(
+                      Icons.notifications_none_outlined,
+                      color: Color(0xFF333333),
+                    ),
                     const SizedBox(width: 16),
                     const Text(
                       'Notifications',
@@ -135,25 +158,32 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: const [
-                    Icon(Icons.logout, color: Color(0xFF333333)),
-                    const SizedBox(width: 16),
-                    Text(
-                      'Sign Out',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF333333),
+              InkWell(
+                onTap: _showSignOutDialog,
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 20,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: const [
+                      Icon(Icons.logout, color: Color(0xFF333333)),
+                      SizedBox(width: 16),
+                      Text(
+                        'Sign Out',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF333333),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -186,53 +216,88 @@ class _ProfilePageState extends State<ProfilePage> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 IconButton(
-                  icon: Icon(Icons.home_outlined,
-                      color: _currentIndex == 0 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
+                  icon: Icon(
+                    Icons.home_outlined,
+                    color: _currentIndex == 0
+                        ? const Color(0xFF755CFF)
+                        : Colors.grey,
+                    size: 28,
+                  ),
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(
-                          builder: (context) => const HomePage()),
+                      MaterialPageRoute(builder: (context) => const HomePage()),
                     );
                   },
                 ),
                 IconButton(
-                  icon: Icon(Icons.bar_chart_outlined,
-                      color: _currentIndex == 1 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
-                  onPressed: () {
+                  icon: Icon(
+                    Icons.bar_chart_outlined,
+                    color: _currentIndex == 1
+                        ? const Color(0xFF755CFF)
+                        : Colors.grey,
+                    size: 28,
+                  ),
+                  onPressed: () {},
+                ),
+                GestureDetector(
+                  onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const TransferPage()),
+                        builder: (context) => const TransferPage(),
+                      ),
                     );
                   },
-                ),
-                Transform.translate(
-                  offset: const Offset(0, -10),
-                  child: Container(
-                    height: 56,
-                    width: 56,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF755CFF),
-                      borderRadius: BorderRadius.circular(16),
+                  child: Transform.translate(
+                    offset: const Offset(0, -10),
+                    child: Container(
+                      height: 56,
+                      width: 56,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF755CFF),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF755CFF).withOpacity(0.3),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.add,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
-                    child: const Icon(Icons.add, color: Colors.white, size: 28),
                   ),
                 ),
                 IconButton(
-                  icon: Icon(Icons.notifications_none_outlined,
-                      color: _currentIndex == 3 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
+                  icon: Icon(
+                    Icons.notifications_none_outlined,
+                    color: _currentIndex == 3
+                        ? const Color(0xFF755CFF)
+                        : Colors.grey,
+                    size: 28,
+                  ),
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => const NotificationsPage()),
+                        builder: (context) => const NotificationsPage(),
+                      ),
                     );
                   },
                 ),
                 IconButton(
-                  icon: Icon(Icons.person,
-                      color: _currentIndex == 4 ? const Color(0xFF755CFF) : Colors.grey, size: 28),
+                  icon: Icon(
+                    Icons.person,
+                    color: _currentIndex == 4
+                        ? const Color(0xFF755CFF)
+                        : Colors.grey,
+                    size: 28,
+                  ),
                   onPressed: () => setState(() => _currentIndex = 4),
                 ),
               ],
@@ -242,6 +307,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
     );
   }
+
   Widget _buildStatColumn(String value, String label) {
     return Expanded(
       child: Column(
@@ -255,13 +321,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.grey,
-            ),
-          ),
+          Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
         ],
       ),
     );

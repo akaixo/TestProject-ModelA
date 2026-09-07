@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:untitled2/screens/rest_page/home_page.dart';
 import 'package:untitled2/screens/sign_page/sign_up_page.dart';
@@ -11,8 +12,13 @@ class SignInPage extends StatefulWidget {
 
 class _SignInPageState extends State<SignInPage> {
   bool _obscurePassword = true;
+  bool _isLoading = false;
+  String? _errorMessage;
+
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
+  final Color primaryColor = const Color(0xFF6C5CE7);
 
   @override
   void dispose() {
@@ -21,33 +27,61 @@ class _SignInPageState extends State<SignInPage> {
     super.dispose();
   }
 
+  Future<void> _handleSignIn() async {
+    FocusScope.of(context).unfocus();
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorMessage = 'Incorrect email or password';
+      });
+      return;
+    }
+
+    setState(() {
+      _errorMessage = null;
+      _isLoading = true;
+    });
+
+    await Future.delayed(const Duration(seconds: 3));
+
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomePage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FA),
       body: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: SingleChildScrollView(
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 80),
+                padding: const EdgeInsets.only(top: 70),
                 child: Center(
                   child: SizedBox(
-                    height: 100,
-                    width: 100,
+                    height: 90,
+                    width: 90,
                     child: Image.asset('assets/images/logo.png'),
                   ),
                 ),
               ),
-              const SizedBox(height: 100),
+              const SizedBox(height: 40),
               Container(
-                height: MediaQuery.of(context).size.height * 0.65,
                 width: double.infinity,
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(50),
-                    topRight: Radius.circular(50),
+                    topLeft: Radius.circular(40),
+                    topRight: Radius.circular(40),
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -57,57 +91,93 @@ class _SignInPageState extends State<SignInPage> {
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 36.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 36.0,
+                ),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Welcome back',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2D3436),
+                    const Center(
+                      child: Text(
+                        'Welcome back',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF2D3436),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Sign in to your account',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Color(0xFF636E72),
+                    const Center(
+                      child: Text(
+                        'Sign in to your account',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Color(0xFFB2BEC3),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 40),
-                    TextFormField(
+                    const SizedBox(height: 32),
+
+                    const Text(
+                      'Email',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    TextField(
                       controller: _emailController,
+                      maxLines: 1,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        hintText: 'Enter your email',
-                        hintStyle: TextStyle(color: Color(0xFFB2BEC3)),
-                        prefixIcon: Icon(Icons.email_outlined, color: Color(0xFFB2BEC3)),
+                      decoration: InputDecoration(
+                        hintText: 'seviahelaё@gmail.com',
+                        hintStyle: const TextStyle(color: Colors.black26),
+                        prefixIcon: Icon(
+                          Icons.mail_outline,
+                          color: _errorMessage != null
+                              ? Colors.redAccent
+                              : primaryColor,
+                        ),
                         enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xFFDFE6E9)),
+                          borderSide: BorderSide(
+                            color: _errorMessage != null
+                                ? Colors.redAccent
+                                : Colors.black12,
+                          ),
                         ),
                         focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xFF6C5CE7), width: 2),
+                          borderSide: BorderSide(
+                            color: _errorMessage != null
+                                ? Colors.redAccent
+                                : primaryColor,
+                          ),
                         ),
-                        contentPadding: EdgeInsets.symmetric(vertical: 16),
                       ),
                     ),
                     const SizedBox(height: 24),
-                    TextFormField(
+
+                    const Text(
+                      'Password',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                    TextField(
                       controller: _passwordController,
+                      maxLines: 1,
                       obscureText: _obscurePassword,
                       decoration: InputDecoration(
-                        hintText: 'Enter your password',
-                        hintStyle: const TextStyle(color: Color(0xFFB2BEC3)),
-                        prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFFB2BEC3)),
+                        hintText: '••••••••',
+                        hintStyle: const TextStyle(color: Colors.black26),
+                        prefixIcon: Icon(
+                          Icons.lock_outline,
+                          color: _errorMessage != null
+                              ? Colors.redAccent
+                              : primaryColor,
+                        ),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                            color: const Color(0xFFB2BEC3),
+                            _obscurePassword
+                                ? Icons.visibility_off_outlined
+                                : Icons.visibility_outlined,
+                            color: Colors.black26,
                           ),
                           onPressed: () {
                             setState(() {
@@ -115,77 +185,105 @@ class _SignInPageState extends State<SignInPage> {
                             });
                           },
                         ),
-                        enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xFFDFE6E9)),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: _errorMessage != null
+                                ? Colors.redAccent
+                                : Colors.black12,
+                          ),
                         ),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xFF6C5CE7), width: 2),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () {},
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                        ),
-                        child: const Text(
-                          'Forgot password?',
-                          style: TextStyle(
-                            color: Color(0xFF636E72),
-                            fontSize: 14,
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(
+                            color: _errorMessage != null
+                                ? Colors.redAccent
+                                : primaryColor,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => HomePage()),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF6C5CE7),
-                        foregroundColor: Colors.white,
-                        minimumSize: const Size(double.infinity, 56),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: 12),
+                      Center(
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                        elevation: 0,
                       ),
-                      child: const Text(
-                        'Sign In',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
+                    ],
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {},
+                        child: const Text(
+                          'Forgot password?',
+                          style: TextStyle(color: Colors.grey, fontSize: 13),
                         ),
                       ),
                     ),
                     const SizedBox(height: 24),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _handleSignIn,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryColor,
+                          disabledBackgroundColor: primaryColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : const Text(
+                                'Sign In',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         const Text(
                           "Don't have an account? ",
-                          style: TextStyle(color: Color(0xFF636E72), fontSize: 15),
+                          style: TextStyle(color: Colors.grey, fontSize: 14),
                         ),
                         GestureDetector(
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (context) => SignUpPage()),
+                              MaterialPageRoute(
+                                builder: (context) => const SignUpPage(),
+                              ),
                             );
                           },
-                          child: const Text(
+                          child: Text(
                             'Sign up',
                             style: TextStyle(
-                              color: Color(0xFF6C5CE7),
-                              fontSize: 15,
+                              color: primaryColor,
                               fontWeight: FontWeight.bold,
+                              fontSize: 14,
                             ),
                           ),
                         ),
